@@ -87,7 +87,7 @@ python app.py
 **5. Open in your browser**
 
 ```text
-http://127.0.0.1:5000
+[https://brain-stroke-prediction-using-machine-bvug.onrender.com/](https://brain-stroke-prediction-using-machine-bvug.onrender.com/)
 ```
 
 ## 🎯 Project Objective
