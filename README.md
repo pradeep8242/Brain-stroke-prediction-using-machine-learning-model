@@ -87,7 +87,7 @@ python app.py
 **5. Open in your browser**
 
 ```text
-[https://brain-stroke-prediction-using-machine-bvug.onrender.com/](https://brain-stroke-prediction-using-machine-bvug.onrender.com/)
+https://brain-stroke-prediction-using-machine-bvug.onrender.com
 ```
 
 ## 🎯 Project Objective
