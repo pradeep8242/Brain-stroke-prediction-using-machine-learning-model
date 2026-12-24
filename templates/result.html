@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NeuroScan — Result</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #f0f4ff;
+      --surface: #ffffff;
+      --surface2: #f8f9ff;
+      --border: rgba(99,102,241,0.15);
+      --accent: #6366f1;
+      --accent2: #8b5cf6;
+      --teal: #0ea5e9;
+      --danger: #ef4444;
+      --safe: #10b981;
+      --text: #1e1b4b;
+      --muted: #6b7280;
+      --card-shadow: 0 4px 24px rgba(99,102,241,0.10);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+    }
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(99,102,241,0.08) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(139,92,246,0.08) 0%, transparent 50%);
+      pointer-events: none; z-index: 0;
+    }
+    .app {
+      position: relative; z-index: 1;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 36px 20px 60px;
+    }
+
+    /* Header */
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 32px;
+    }
+    .logo { display: flex; align-items: center; gap: 12px; }
+    .logo-icon {
+      width: 46px; height: 46px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center; font-size: 22px;
+      box-shadow: 0 4px 16px rgba(99,102,241,0.3);
+    }
+    .logo h1 { font-family: 'DM Serif Display', serif; font-size: 24px; color: var(--text); }
+    .logo span { font-size: 11px; color: var(--muted); display: block; letter-spacing: 2px; text-transform: uppercase; }
+    .header-btns { display: flex; gap: 10px; align-items: center; }
+    .back-btn {
+      display: flex; align-items: center; gap: 7px;
+      background: white; border: 1px solid var(--border);
+      color: var(--muted); padding: 9px 16px; border-radius: 10px;
+      font-size: 13px; font-family: 'DM Sans', sans-serif; cursor: pointer;
+      transition: all 0.2s; text-decoration: none; font-weight: 500;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .back-btn:hover { color: var(--accent); border-color: var(--accent); }
+    .download-btn {
+      display: flex; align-items: center; gap: 8px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border: none; color: white; padding: 9px 18px; border-radius: 10px;
+      font-size: 13px; font-family: 'DM Sans', sans-serif; cursor: pointer;
+      font-weight: 600; box-shadow: 0 4px 16px rgba(99,102,241,0.35);
+      transition: opacity 0.2s, transform 0.1s;
+    }
+    .download-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+
+    /* Greeting */
+    .greeting-banner {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 16px; padding: 22px 28px;
+      display: flex; align-items: center; gap: 16px;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 32px rgba(99,102,241,0.25);
+      animation: fadeDown 0.4s ease;
+    }
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .greeting-wave { font-size: 40px; }
+    .greeting-sub  { font-size: 11px; color: rgba(255,255,255,0.7); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 3px; }
+    .greeting-name { font-family: 'DM Serif Display', serif; font-size: 28px; color: #fff; }
+    .greeting-date { font-size: 12px; color: rgba(255,255,255,0.6); margin-top: 4px; }
+
+    /* Layout */
+    .layout { display: grid; grid-template-columns: 1fr 320px; gap: 20px; align-items: start; }
+    @media (max-width: 720px) { .layout { grid-template-columns: 1fr; } }
+
+    /* Main result card */
+    .result-main {
+      border-radius: 18px; padding: 36px 28px;
+      border: 1px solid var(--border); background: var(--surface);
+      text-align: center;
+      box-shadow: var(--card-shadow);
+      animation: popIn 0.5s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.88); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+    .result-main.stroke { border-color: rgba(239,68,68,0.3); background: linear-gradient(180deg, #fff5f5 0%, #ffffff 100%); }
+    .result-main.safe   { border-color: rgba(16,185,129,0.3);  background: linear-gradient(180deg, #f0fdf8 0%, #ffffff 100%); }
+
+    .result-icon { font-size: 72px; display: block; margin-bottom: 14px; }
+    .result-verdict { font-family: 'DM Serif Display', serif; font-size: 30px; margin-bottom: 6px; }
+    .stroke-text { color: var(--danger); }
+    .safe-text   { color: var(--safe); }
+    .result-sub  { font-size: 14px; color: var(--muted); margin-bottom: 28px; line-height: 1.6; }
+
+    /* Circular probability */
+    .prob-circle {
+      width: 130px; height: 130px;
+      border-radius: 50%;
+      background: conic-gradient(var(--accent) 0%, #e8eaf6 0%);
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 10px;
+      position: relative;
+      box-shadow: 0 4px 20px rgba(99,102,241,0.15);
+    }
+    .prob-circle::before {
+      content: ''; position: absolute; inset: 9px;
+      background: var(--surface); border-radius: 50%;
+    }
+    .prob-num {
+      position: relative; z-index: 1;
+      font-size: 28px; font-weight: 700; color: var(--text);
+    }
+    .prob-unit { font-size: 13px; font-weight: 400; color: var(--muted); }
+    .prob-label { font-size: 12px; color: var(--muted); margin-bottom: 24px; font-weight: 500; }
+
+    /* Gauge */
+    .gauge-wrap { background: var(--surface2); border-radius: 12px; padding: 16px; }
+    .gauge-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 8px; font-weight: 500; }
+    .gauge-track { height: 12px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+    .gauge-fill  {
+      height: 100%; border-radius: 99px; width: 0%;
+      background: linear-gradient(90deg, #10b981, #facc15 50%, #ef4444 100%);
+      transition: width 1.2s cubic-bezier(0.4,0,0.2,1);
+    }
+    .gauge-ticks { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); margin-top: 6px; }
+
+    /* Card */
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; box-shadow: var(--card-shadow); }
+    .card + .card { margin-top: 16px; }
+    .card-title {
+      font-size: 10px; font-weight: 700; color: var(--accent);
+      letter-spacing: 2px; text-transform: uppercase;
+      margin-bottom: 14px; padding-bottom: 10px; border-bottom: 2px solid var(--bg);
+    }
+
+    /* Stats */
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stat-item {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px;
+    }
+    .s-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; font-weight: 600; }
+    .s-val   { font-size: 20px; font-weight: 700; color: var(--accent); }
+    .s-unit  { font-size: 11px; color: var(--muted); font-weight: 400; }
+
+    /* Risk list */
+    .risk-list { display: flex; flex-direction: column; gap: 8px; }
+    .risk-item {
+      display: flex; align-items: center; gap: 10px;
+      background: var(--surface2); border-radius: 10px; padding: 11px 13px; font-size: 13px;
+      border: 1px solid var(--border);
+    }
+    .risk-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+    .dot-high { background: var(--danger); box-shadow: 0 0 6px rgba(239,68,68,0.5); }
+    .dot-med  { background: #f59e0b; box-shadow: 0 0 6px rgba(245,158,11,0.5); }
+    .dot-low  { background: var(--safe); box-shadow: 0 0 6px rgba(16,185,129,0.5); }
+    .risk-name   { flex: 1; color: var(--text); font-weight: 500; }
+    .risk-status { font-size: 11px; font-weight: 700; }
+    .status-high { color: var(--danger); }
+    .status-med  { color: #f59e0b; }
+    .status-low  { color: var(--safe); }
+
+    /* New patient button */
+    .new-btn {
+      display: block; width: 100%; margin-top: 20px; padding: 13px;
+      border: 2px solid var(--accent); border-radius: 12px;
+      background: transparent; color: var(--accent);
+      font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 700;
+      cursor: pointer; text-align: center; transition: all 0.2s;
+      text-decoration: none;
+    }
+    .new-btn:hover { background: var(--accent); color: white; }
+
+    /* ==================== PDF PRINT STYLES ==================== */
+    @media print {
+      body { background: white !important; }
+      body::before { display: none !important; }
+      .app { padding: 0 !important; max-width: 100% !important; }
+      header .header-btns { display: none !important; }
+      .new-btn, .download-btn, .back-btn { display: none !important; }
+      .result-main, .card { box-shadow: none !important; }
+      .layout { grid-template-columns: 1fr 300px !important; }
+      .greeting-banner { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .result-main.stroke { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .result-main.safe   { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .gauge-fill, .prob-circle, .risk-dot { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+<div class="app" id="reportBody">
+  <header>
+    <div class="logo">
+      <div class="logo-icon">🧠</div>
+      <div>
+        <h1>NeuroScan</h1>
+        <span>Result Report</span>
+      </div>
+    </div>
+    <div class="header-btns">
+      <a class="back-btn" href="/">← New Patient</a>
+      <button class="download-btn" onclick="downloadReport()">⬇ Download Report</button>
+    </div>
+  </header>
+
+  <!-- Greeting -->
+  <div class="greeting-banner" id="greetingBanner">
+    <span class="greeting-wave">👋</span>
+    <div>
+      <div class="greeting-sub">Analysis for</div>
+      <div class="greeting-name" id="greetingName">—</div>
+      <div class="greeting-date" id="greetingDate">—</div>
+    </div>
+    <div style="margin-left:auto;background:rgba(255,255,255,0.15);border-radius:10px;padding:10px 16px;text-align:center;">
+      <div style="font-size:10px;color:rgba(255,255,255,0.7);letter-spacing:1px;text-transform:uppercase;">Report ID</div>
+      <div style="font-size:16px;font-weight:700;color:white;" id="reportId">—</div>
+    </div>
+  </div>
+
+  <div class="layout">
+    <!-- Main result -->
+    <div class="result-main" id="resultMain">
+      <span class="result-icon" id="resultIcon">—</span>
+      <div class="result-verdict" id="resultVerdict">—</div>
+      <div class="result-sub" id="resultSub">—</div>
+
+      <div class="prob-circle" id="probCircle">
+        <div class="prob-num" id="probNum">—<span class="prob-unit">%</span></div>
+      </div>
+      <div class="prob-label">Stroke Probability Score</div>
+
+      <div class="gauge-wrap">
+        <div class="gauge-label">
+          <span>Risk Level</span>
+          <span id="gaugeLabel">—</span>
+        </div>
+        <div class="gauge-track">
+          <div class="gauge-fill" id="gaugeFill"></div>
+        </div>
+        <div class="gauge-ticks"><span>Low (0%)</span><span>Moderate (50%)</span><span>High (100%)</span></div>
+      </div>
+
+      <a class="new-btn" href="/">+ New Prediction</a>
+    </div>
+
+    <!-- Sidebar -->
+    <div>
+      <div class="card">
+        <div class="card-title">Patient Details</div>
+        <div class="stats-grid" id="statsGrid">—</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Risk Factor Analysis</div>
+        <div class="risk-list" id="riskList">—</div>
+      </div>
+
+      <div class="card" id="recommendCard" style="margin-top:16px;border-left:4px solid var(--accent);">
+        <div class="card-title">Recommendations</div>
+        <div id="recommendations" style="font-size:13px;color:var(--muted);line-height:1.7;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+window.onload = function () {
+  const data   = JSON.parse(sessionStorage.getItem("patientData") || "{}");
+  const result = JSON.parse(sessionStorage.getItem("resultData")  || "{}");
+
+  if (!data.name) { window.location.href = "/"; return; }
+
+  const isStroke = result.prediction === 1;
+  const prob = parseFloat(result.probability);
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('en-IN', { day:'2-digit', month:'long', year:'numeric' });
+  const timeStr = now.toLocaleTimeString('en-IN', { hour:'2-digit', minute:'2-digit' });
+  const reportId = "NS-" + now.getFullYear() + String(now.getMonth()+1).padStart(2,'0') + String(now.getDate()).padStart(2,'0') + "-" + Math.floor(Math.random()*9000+1000);
+
+  // Greeting
+  document.getElementById("greetingName").textContent = "Hello, " + data.name + "!";
+  document.getElementById("greetingDate").textContent = "Report generated: " + dateStr + " at " + timeStr;
+  document.getElementById("reportId").textContent = reportId;
+
+  // Result card
+  document.getElementById("resultMain").className = "result-main " + (isStroke ? "stroke" : "safe");
+  document.getElementById("resultIcon").textContent   = isStroke ? "⚠️" : "✅";
+  document.getElementById("resultVerdict").className  = "result-verdict " + (isStroke ? "stroke-text" : "safe-text");
+  document.getElementById("resultVerdict").textContent = isStroke ? "Stroke Risk Detected" : "No Stroke Risk Detected";
+  document.getElementById("resultSub").textContent    = isStroke
+    ? "Elevated stroke risk identified by our Hybrid ML model. Please consult a licensed physician for professional medical advice."
+    : "No significant stroke risk detected at this time. Maintain a healthy lifestyle and schedule regular check-ups.";
+
+  // Prob circle
+  document.getElementById("probNum").innerHTML = prob + '<span class="prob-unit">%</span>';
+  const color = isStroke ? "#ef4444" : "#10b981";
+  document.getElementById("probCircle").style.background =
+    `conic-gradient(${color} ${prob}%, #e8eaf6 ${prob}%)`;
+
+  // Gauge
+  const riskLabel = prob > 70 ? "🔴 High Risk" : prob > 40 ? "🟡 Moderate Risk" : "🟢 Low Risk";
+  const riskColor = prob > 70 ? "var(--danger)" : prob > 40 ? "#f59e0b" : "var(--safe)";
+  document.getElementById("gaugeLabel").textContent = riskLabel;
+  document.getElementById("gaugeLabel").style.color = riskColor;
+  setTimeout(() => { document.getElementById("gaugeFill").style.width = prob + "%"; }, 150);
+
+  // Stats
+  document.getElementById("statsGrid").innerHTML = `
+    <div class="stat-item" style="grid-column:1/-1"><div class="s-label">Patient Name</div><div class="s-val" style="font-size:15px;color:var(--text)">${data.name}</div></div>
+    <div class="stat-item"><div class="s-label">Age</div><div class="s-val">${data.age}<span class="s-unit"> yrs</span></div></div>
+    <div class="stat-item"><div class="s-label">Gender</div><div class="s-val" style="font-size:15px;color:var(--text)">${data.gender}</div></div>
+    <div class="stat-item"><div class="s-label">BMI</div><div class="s-val">${parseFloat(data.bmi).toFixed(1)}</div></div>
+    <div class="stat-item"><div class="s-label">Glucose</div><div class="s-val">${parseFloat(data.avg_glucose_level).toFixed(0)}<span class="s-unit"> mg/dL</span></div></div>
+    <div class="stat-item"><div class="s-label">Work Type</div><div class="s-val" style="font-size:12px;color:var(--muted)">${data.work_type}</div></div>
+    <div class="stat-item"><div class="s-label">Residence</div><div class="s-val" style="font-size:12px;color:var(--muted)">${data.Residence_type}</div></div>
+    <div class="stat-item" style="grid-column:1/-1;background:${isStroke?'rgba(239,68,68,0.06)':'rgba(16,185,129,0.06)'};border-color:${isStroke?'rgba(239,68,68,0.2)':'rgba(16,185,129,0.2)'}">
+      <div class="s-label">Stroke Probability</div>
+      <div class="s-val" style="font-size:22px;color:${isStroke?'var(--danger)':'var(--safe)'}">${prob}%</div>
+    </div>
+  `;
+
+  // Risk factors
+  const factors = [
+    { name: "Hypertension",  high: data.hypertension==="1",   med: false,   status: data.hypertension==="1"?"Present":"Absent" },
+    { name: "Heart Disease", high: data.heart_disease==="1",  med: false,   status: data.heart_disease==="1"?"Present":"Absent" },
+    { name: "Age Risk",      high: parseInt(data.age)>60,     med: parseInt(data.age)>40 && parseInt(data.age)<=60, status: parseInt(data.age)>60?"High (>60)":parseInt(data.age)>40?"Moderate":"Low" },
+    { name: "Smoking",       high: data.smoking_status==="smokes", med: data.smoking_status==="formerly smoked", status: data.smoking_status==="smokes"?"Active":data.smoking_status==="formerly smoked"?"Former":"None" },
+    { name: "Glucose Level", high: parseFloat(data.avg_glucose_level)>200, med: parseFloat(data.avg_glucose_level)>140, status: parseFloat(data.avg_glucose_level)>200?"High":parseFloat(data.avg_glucose_level)>140?"Elevated":"Normal" },
+    { name: "BMI",           high: parseFloat(data.bmi)>30,   med: parseFloat(data.bmi)>25&&parseFloat(data.bmi)<=30, status: parseFloat(data.bmi)>30?"Obese":parseFloat(data.bmi)>25?"Overweight":"Normal" },
+  ];
+  document.getElementById("riskList").innerHTML = factors.map(f => `
+    <div class="risk-item">
+      <div class="risk-dot ${f.high?'dot-high':f.med?'dot-med':'dot-low'}"></div>
+      <span class="risk-name">${f.name}</span>
+      <span class="risk-status ${f.high?'status-high':f.med?'status-med':'status-low'}">${f.status}</span>
+    </div>
+  `).join('');
+
+  // Recommendations
+  let recs = [];
+  if (isStroke) recs.push("🏥 Consult a neurologist or cardiologist immediately.");
+  if (data.hypertension==="1") recs.push("💊 Monitor blood pressure regularly and take prescribed medication.");
+  if (data.heart_disease==="1") recs.push("❤️ Follow up with your cardiologist for heart health management.");
+  if (parseFloat(data.avg_glucose_level)>140) recs.push("🍎 Reduce sugar intake; consider diabetes screening.");
+  if (parseFloat(data.bmi)>25) recs.push("🏃 Regular exercise and a balanced diet recommended.");
+  if (data.smoking_status==="smokes") recs.push("🚭 Quit smoking to significantly reduce stroke risk.");
+  if (!isStroke) recs.push("✅ Maintain regular health check-ups every 6 months.");
+  recs.push("💧 Stay hydrated, sleep 7–8 hours, and manage stress.");
+  document.getElementById("recommendations").innerHTML = recs.map(r => `<div style="margin-bottom:6px;">${r}</div>`).join('');
+
+  // Save data for PDF download
+  window._reportData = { data, result, prob, isStroke, dateStr, timeStr, reportId, factors, recs };
+};
+
+function downloadReport() {
+  window.print();
+}
+</script>
+</body>
+</html>

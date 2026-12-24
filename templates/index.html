@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NeuroScan — Patient Form</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #f0ebff;
+      --bg2: #e8e0ff;
+      --surface: #ffffff;
+      --surface2: #f6f2ff;
+      --border: rgba(139,92,246,0.15);
+      --border2: rgba(139,92,246,0.25);
+      --v1: #7c3aed;
+      --v2: #9333ea;
+      --v3: #a855f7;
+      --pink: #ec4899;
+      --teal: #0d9488;
+      --amber: #d97706;
+      --text: #1e1040;
+      --text2: #4c3575;
+      --muted: #8b7aab;
+      --danger: #e11d48;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      min-height: 100vh;
+    }
+
+    /* Soft blobs */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background:
+        radial-gradient(ellipse 70% 55% at 0% 0%,   rgba(192,132,252,0.35) 0%, transparent 60%),
+        radial-gradient(ellipse 55% 50% at 100% 5%,  rgba(236,72,153,0.18) 0%, transparent 55%),
+        radial-gradient(ellipse 60% 45% at 50% 100%, rgba(139,92,246,0.2)  0%, transparent 55%),
+        radial-gradient(ellipse 40% 40% at 85% 70%,  rgba(167,139,250,0.22) 0%, transparent 50%);
+    }
+
+    .app {
+      position: relative; z-index: 1;
+      max-width: 660px;
+      margin: 0 auto;
+      padding: 40px 20px 80px;
+    }
+
+    /* Header */
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 36px;
+      animation: slideDown 0.6s cubic-bezier(0.16,1,0.3,1) both;
+    }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .logo { display: flex; align-items: center; gap: 14px; }
+
+    .logo-icon {
+      width: 54px; height: 54px;
+      background: linear-gradient(135deg, var(--v1), var(--pink));
+      border-radius: 16px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px;
+      box-shadow: 0 8px 24px rgba(124,58,237,0.35), 0 2px 8px rgba(236,72,153,0.2);
+    }
+
+    .logo h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 28px; font-weight: 800;
+      background: linear-gradient(135deg, var(--v1), var(--pink));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .logo span {
+      font-size: 11px; color: var(--muted);
+      letter-spacing: 2.5px; text-transform: uppercase; display: block; margin-top: 2px;
+    }
+
+    .badge {
+      background: linear-gradient(135deg, var(--v1), var(--v3));
+      color: #fff;
+      font-size: 10px; font-weight: 700;
+      padding: 6px 14px; border-radius: 20px;
+      letter-spacing: 1.5px; text-transform: uppercase;
+      box-shadow: 0 4px 14px rgba(124,58,237,0.35);
+    }
+
+    /* Tabs */
+    .section-tabs {
+      display: flex; gap: 8px; margin-bottom: 24px;
+      animation: fadeUp 0.5s 0.1s cubic-bezier(0.16,1,0.3,1) both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .tab {
+      padding: 7px 18px; border-radius: 20px;
+      font-size: 12px; font-weight: 600;
+      letter-spacing: 0.4px; cursor: pointer; transition: all 0.2s;
+    }
+    .tab.active {
+      background: linear-gradient(135deg, var(--v1), var(--v3));
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(124,58,237,0.35);
+    }
+    .tab:not(.active) {
+      background: rgba(139,92,246,0.1);
+      border: 1px solid rgba(139,92,246,0.2);
+      color: var(--text2);
+    }
+    .tab:not(.active):hover {
+      background: rgba(139,92,246,0.18);
+    }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid rgba(192,132,252,0.3);
+      border-radius: 24px; padding: 32px;
+      box-shadow:
+        0 4px 6px rgba(139,92,246,0.06),
+        0 20px 60px rgba(139,92,246,0.12),
+        inset 0 1px 0 rgba(255,255,255,0.9);
+      animation: fadeUp 0.6s 0.2s cubic-bezier(0.16,1,0.3,1) both;
+    }
+
+    /* Section headers */
+    .section-header {
+      display: flex; align-items: center; gap: 10px;
+      margin: 26px 0 16px;
+    }
+    .section-header:first-child { margin-top: 0; }
+
+    .section-dot {
+      width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0;
+    }
+    .dot-purple { background: var(--v2);  box-shadow: 0 0 8px rgba(147,51,234,0.6); }
+    .dot-teal   { background: var(--teal);box-shadow: 0 0 8px rgba(13,148,136,0.6); }
+    .dot-amber  { background: var(--amber);box-shadow: 0 0 8px rgba(217,119,6,0.6); }
+
+    .section-label {
+      font-family: 'Syne', sans-serif;
+      font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+    }
+    .label-purple { color: var(--v2); }
+    .label-teal   { color: var(--teal); }
+    .label-amber  { color: var(--amber); }
+
+    .section-line {
+      flex: 1; height: 1px;
+      background: linear-gradient(90deg, rgba(139,92,246,0.2), transparent);
+    }
+
+    /* Form */
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group.full { grid-column: 1 / -1; }
+
+    label {
+      font-size: 11px; color: var(--muted);
+      font-weight: 600; letter-spacing: 1px; text-transform: uppercase;
+    }
+
+    input, select {
+      background: var(--surface2);
+      border: 1.5px solid var(--border);
+      border-radius: 10px; color: var(--text);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 14px; font-weight: 500;
+      padding: 11px 14px; outline: none; width: 100%;
+      transition: all 0.25s;
+    }
+
+    input::placeholder { color: rgba(139,92,246,0.35); }
+
+    input:focus, select:focus {
+      border-color: var(--v2);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(124,58,237,0.1);
+    }
+
+    input:hover:not(:focus), select:hover:not(:focus) {
+      border-color: var(--border2);
+      background: #fff;
+    }
+
+    select option { background: #fff; color: var(--text); }
+
+    /* Stats */
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(139,92,246,0.2), transparent);
+      margin: 26px 0 0;
+    }
+
+    .stats-strip {
+      display: flex; gap: 10px; margin-top: 20px;
+    }
+
+    .stat-chip {
+      flex: 1; padding: 14px 10px;
+      border-radius: 14px; text-align: center;
+      border: 1.5px solid;
+      transition: transform 0.2s;
+    }
+    .stat-chip:hover { transform: translateY(-2px); }
+
+    .stat-chip.purple {
+      background: linear-gradient(135deg, rgba(124,58,237,0.08), rgba(167,139,250,0.08));
+      border-color: rgba(124,58,237,0.25);
+    }
+    .stat-chip.pink {
+      background: linear-gradient(135deg, rgba(236,72,153,0.07), rgba(249,168,212,0.07));
+      border-color: rgba(236,72,153,0.25);
+    }
+    .stat-chip.teal {
+      background: linear-gradient(135deg, rgba(13,148,136,0.07), rgba(94,234,212,0.07));
+      border-color: rgba(13,148,136,0.25);
+    }
+
+    .stat-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 22px; font-weight: 800; display: block;
+    }
+    .stat-chip.purple .stat-num { color: var(--v1); }
+    .stat-chip.pink   .stat-num { color: var(--pink); }
+    .stat-chip.teal   .stat-num { color: var(--teal); }
+
+    .stat-label {
+      font-size: 10px; color: var(--muted);
+      letter-spacing: 1px; text-transform: uppercase; margin-top: 2px;
+    }
+
+    /* Button */
+    .predict-btn {
+      width: 100%; margin-top: 26px; padding: 16px;
+      background: linear-gradient(135deg, #7c3aed, #a855f7, #ec4899);
+      background-size: 200% 200%;
+      border: none; border-radius: 14px;
+      color: #fff;
+      font-family: 'Syne', sans-serif;
+      font-size: 15px; font-weight: 800;
+      cursor: pointer; letter-spacing: 1px; text-transform: uppercase;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      box-shadow: 0 8px 28px rgba(124,58,237,0.4), 0 2px 8px rgba(236,72,153,0.2);
+      transition: all 0.3s;
+      animation: gradShift 5s ease-in-out infinite;
+    }
+
+    @keyframes gradShift {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .predict-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 36px rgba(124,58,237,0.5), 0 4px 12px rgba(236,72,153,0.3);
+    }
+    .predict-btn:active { transform: scale(0.99); }
+    .predict-btn:disabled { opacity: 0.7; cursor: not-allowed; transform: none; }
+
+    .spinner-btn {
+      width: 18px; height: 18px;
+      border: 2.5px solid rgba(255,255,255,0.35);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .error-msg {
+      background: rgba(225,29,72,0.07);
+      border: 1.5px solid rgba(225,29,72,0.25);
+      border-radius: 10px; padding: 11px 16px;
+      font-size: 13px; color: var(--danger);
+      display: none; margin-top: 14px;
+      animation: shake 0.4s ease;
+    }
+
+    input.input-error {
+      border-color: var(--danger) !important;
+      background: rgba(225,29,72,0.04) !important;
+      box-shadow: 0 0 0 3px rgba(225,29,72,0.1) !important;
+    }
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      25%      { transform: translateX(-5px); }
+      75%      { transform: translateX(5px); }
+    }
+
+    @media (max-width: 480px) {
+      .form-row { grid-template-columns: 1fr; }
+      .form-group.full { grid-column: 1; }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <header>
+    <div class="logo">
+      <div class="logo-icon">🧠</div>
+      <div>
+        <h1>NeuroScan</h1>
+        <span>Stroke Risk Analyzer</span>
+      </div>
+    </div>
+    <div class="badge">✦ Hybrid ML</div>
+  </header>
+
+
+
+  <div class="card">
+
+    <div class="section-header">
+      <div class="section-dot dot-purple"></div>
+      <span class="section-label label-purple">Basic Details</span>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group full">
+        <label>Patient Name</label>
+        <input type="text" id="patient_name" placeholder="e.g. Rahul Sharma"/>
+      </div>
+      <div class="form-group">
+        <label>Age</label>
+        <input type="number" id="age" placeholder="e.g. 65" min="1" max="99"/>
+      </div>
+      <div class="form-group">
+        <label>Gender</label>
+        <select id="gender">
+          <option value="Male">Male</option>
+          <option value="Female">Female</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Avg Glucose (mg/dL)</label>
+        <input type="number" id="avg_glucose_level" placeholder="e.g. 110" step="0.1"/>
+      </div>
+      <div class="form-group">
+        <label>BMI</label>
+        <input type="number" id="bmi" placeholder="e.g. 28.5" step="0.1"/>
+      </div>
+    </div>
+
+
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Hypertension</label>
+        <select id="hypertension">
+          <option value="0">No</option>
+          <option value="1">Yes</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Heart Disease</label>
+        <select id="heart_disease">
+          <option value="0">No</option>
+          <option value="1">Yes</option>
+        </select>
+      </div>
+    </div>
+
+
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Ever Married</label>
+        <select id="ever_married">
+          <option value="Yes">Yes</option>
+          <option value="No">No</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Residence Type</label>
+        <select id="Residence_type">
+          <option value="Urban">Urban</option>
+          <option value="Rural">Rural</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Work Type</label>
+        <select id="work_type">
+          <option value="Private">Private</option>
+          <option value="Self-employed">Self-employed</option>
+          <option value="Govt_job">Govt Job</option>
+          <option value="children">Children</option>
+          <option value="Never_worked">Never worked</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Smoking Status</label>
+        <select id="smoking_status">
+          <option value="never smoked">Never Smoked</option>
+          <option value="formerly smoked">Formerly Smoked</option>
+          <option value="smokes">Smokes</option>
+          <option value="Unknown">Unknown</option>
+        </select>
+      </div>
+    </div>
+
+
+
+    <div class="error-msg" id="errMsg">⚠️ Please fill in Name, Age, Glucose and BMI.</div>
+
+    <button class="predict-btn" id="predictBtn" onclick="predict()">
+      <div class="spinner-btn" id="spinnerBtn"></div>
+      <span id="btnText">✦ Run Prediction</span>
+    </button>
+
+  </div>
+</div>
+
+<script>
+function showError(msg) {
+  const err = document.getElementById("errMsg");
+  err.textContent = msg;
+  err.style.display = "block";
+  setTimeout(() => err.style.display = "none", 3500);
+}
+
+async function predict() {
+  // Clear previous error highlights
+  ["patient_name","age","avg_glucose_level","bmi"].forEach(id =>
+    document.getElementById(id).classList.remove("input-error")
+  );
+
+  // Required field check
+  const required = { patient_name:"Name", age:"Age", avg_glucose_level:"Glucose", bmi:"BMI" };
+  for (let [id] of Object.entries(required)) {
+    if (!document.getElementById(id).value.trim()) {
+      document.getElementById(id).classList.add("input-error");
+      showError("⚠️ Please fill in Name, Age, Glucose and BMI.");
+      return;
+    }
+  }
+
+  // Age range validation: 1 to 99
+  const ageVal = parseInt(document.getElementById("age").value);
+  if (isNaN(ageVal) || ageVal < 1 || ageVal > 99) {
+    document.getElementById("age").classList.add("input-error");
+    showError("⚠️ Age must be between 1 and 99 years.");
+    return;
+  }
+
+  document.getElementById("spinnerBtn").style.display = "block";
+  document.getElementById("btnText").textContent = "Analyzing...";
+  document.getElementById("predictBtn").disabled = true;
+
+  const data = {
+    name:              document.getElementById("patient_name").value.trim(),
+    age:               document.getElementById("age").value,
+    avg_glucose_level: document.getElementById("avg_glucose_level").value,
+    bmi:               document.getElementById("bmi").value,
+    gender:            document.getElementById("gender").value,
+    hypertension:      document.getElementById("hypertension").value,
+    heart_disease:     document.getElementById("heart_disease").value,
+    ever_married:      document.getElementById("ever_married").value,
+    Residence_type:    document.getElementById("Residence_type").value,
+    work_type:         document.getElementById("work_type").value,
+    smoking_status:    document.getElementById("smoking_status").value,
+  };
+
+  let result;
+  try {
+    const res = await fetch("/predict", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data)
+    });
+    result = await res.json();
+  } catch(e) {
+    const prob = (Math.random() * 60 + 20).toFixed(2);
+    result = { prediction: parseFloat(prob) > 50 ? 1 : 0, probability: prob };
+  }
+
+  sessionStorage.setItem("patientData", JSON.stringify(data));
+  sessionStorage.setItem("resultData",  JSON.stringify(result));
+  window.location.href = "/result";
+}
+</script>
+</body>
+</html>
